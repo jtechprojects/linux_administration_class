@@ -198,13 +198,28 @@ Both servers demonstrated successful packet dropping during controlled connectio
 
 ## Project Documentation
 
-The project documentation covers three primary areas:
+### Lab Reports
 
-1. **Firewall Implementation** — Configuration commands, explanations, screenshots, and testing procedures.
-2. **Firewall Rules Documentation** — Original and updated firewall configurations and modification history.
-3. **DDoS Protection Report** — Protection specifications, implementation, troubleshooting, and benchmark results.
+- [Firewall Implementation](documentation/ip_tableslab.pdf) — Configuration commands, explanations, screenshots, and testing procedures.
+- [Firewall Rules Documentation](documentation/firewall_rules.pdf) — Original and updated firewall configurations and modification history.
+- [DDoS Protection Report](documentation/DDOS_protection_report.pdf) — Protection specifications, troubleshooting, implementation, and benchmark results.
 
-Additional project artifacts include original and updated firewall rulesets, SSH denial scripts, and selected network security testing evidence.
+### Firewall Rulesets
+
+- [CentOS Original Ruleset](rulesets/centos_nft_baseline.txt)
+- [CentOS Final Ruleset](rulesets/centos_nft_final.txt)
+- [Ubuntu Final Ruleset](rulesets/ubuntu_iptables_final.txt)
+
+The original Ubuntu nftables baseline was empty because no nftables rules were configured at the time of capture.
+
+### Bash Scripts
+
+- [CentOS SSH Denial Script](scripts/centos_deny_ssh.sh)
+- [Ubuntu SSH Denial Script](scripts/ubuntu_deny_ssh.sh)
+
+### Testing Evidence
+
+Terminal screenshots, Wireshark analysis, firewall counters, and benchmark results are included in the project PDF documentation.
 
 ## Lessons Learned
 
