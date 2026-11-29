@@ -34,20 +34,12 @@ The project was completed as part of my CIS-245 Linux Administration coursework 
 ## Network Architecture
 
 ```mermaid
-flowchart TB
-    subgraph CENTOS["CentOS Environment"]
-        A["CentOS Server<br/>10.0.0.107"]
-        A --> B["firewalld / nftables"]
-        B --> C["HTTP 80 to 8080<br/>SSH 22<br/>MySQL 3306"]
-    end
+flowchart LR
+    A["CentOS Server<br/>10.0.0.107<br/><br/>Firewall: firewalld / nftables<br/><br/>HTTP 80 to 8080<br/>SSH 22<br/>MySQL 3306"]
 
-    subgraph UBUNTU["Ubuntu Environment"]
-        D["Ubuntu Server<br/>10.0.0.61"]
-        D --> E["iptables"]
-        E --> F["HTTP 80 to 8080<br/>SSH 22<br/>MySQL 3306"]
-    end
+    B["Ubuntu Server<br/>10.0.0.61<br/><br/>Firewall: iptables<br/><br/>HTTP 80 to 8080<br/>SSH 22<br/>MySQL 3306"]
 
-    A <-->|Cross-server testing| D
+    A <-->|Cross-server testing| B
 ```
 
 Both CentOS and Ubuntu virtual machines operated as independent firewall targets and testing systems. Bidirectional testing was performed to validate firewall rules, network access controls, port forwarding, and DDoS mitigation. All security testing was conducted exclusively against authorized systems within the controlled lab environment.
