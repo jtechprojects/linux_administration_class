@@ -1,0 +1,365 @@
+table inet firewalld { # handle 3 progname firewalld
+	flags owner,persist
+
+	chain mangle_PREROUTING { # handle 103
+		type filter hook prerouting priority mangle + 10; policy accept;
+		jump mangle_PREROUTING_POLICIES # handle 105
+	}
+
+	chain mangle_PREROUTING_POLICIES { # handle 104
+		iifname "enp0s3" jump mangle_PRE_policy_allow-host-ipv6 # handle 313
+		iifname "enp0s3" jump mangle_PRE_public # handle 305
+		iifname "enp0s3" return # handle 294
+		jump mangle_PRE_policy_allow-host-ipv6 # handle 287
+		jump mangle_PRE_public # handle 242
+		return # handle 235
+	}
+
+	chain nat_PREROUTING { # handle 106
+		type nat hook prerouting priority dstnat + 10; policy accept;
+		jump nat_PREROUTING_POLICIES # handle 108
+	}
+
+	chain nat_PREROUTING_POLICIES { # handle 107
+		iifname "enp0s3" jump nat_PRE_policy_allow-host-ipv6 # handle 312
+		iifname "enp0s3" jump nat_PRE_public # handle 304
+		iifname "enp0s3" return # handle 293
+		jump nat_PRE_policy_allow-host-ipv6 # handle 286
+		jump nat_PRE_public # handle 241
+		return # handle 234
+	}
+
+	chain nat_POSTROUTING { # handle 109
+		type nat hook postrouting priority srcnat + 10; policy accept;
+		jump nat_POSTROUTING_POLICIES # handle 111
+	}
+
+	chain nat_POSTROUTING_POLICIES { # handle 110
+		iifname "enp0s3" oifname "enp0s3" jump nat_POST_public # handle 306
+		iifname "enp0s3" oifname "enp0s3" return # handle 295
+		oifname "enp0s3" jump nat_POST_public # handle 308
+		oifname "enp0s3" return # handle 297
+		iifname "enp0s3" jump nat_POST_public # handle 310
+		iifname "enp0s3" return # handle 299
+		jump nat_POST_public # handle 243
+		return # handle 236
+	}
+
+	chain nat_OUTPUT { # handle 112
+		type nat hook output priority dstnat + 10; policy accept;
+		jump nat_OUTPUT_POLICIES # handle 114
+	}
+
+	chain nat_OUTPUT_POLICIES { # handle 113
+		oifname "enp0s3" jump nat_OUT_public # handle 302
+		oifname "enp0s3" return # handle 291
+		jump nat_OUT_public # handle 239
+		return # handle 232
+	}
+
+	chain filter_PREROUTING { # handle 115
+		type filter hook prerouting priority filter + 10; policy accept;
+		icmpv6 type { nd-router-advert, nd-neighbor-solicit } accept # handle 143
+		meta nfproto ipv6 fib saddr . mark . iif check missing drop # handle 141
+	}
+
+	chain filter_INPUT { # handle 116
+		type filter hook input priority filter + 10; policy accept;
+		ct state { established, related } accept # handle 120
+		ct status dnat accept # handle 121
+		iifname "lo" accept # handle 122
+		ct state invalid drop # handle 123
+		jump filter_INPUT_POLICIES # handle 125
+		reject with icmpx admin-prohibited # handle 126
+	}
+
+	chain filter_FORWARD { # handle 117
+		type filter hook forward priority filter + 10; policy accept;
+		ct state { established, related } accept # handle 128
+		ct status dnat accept # handle 129
+		iifname "lo" accept # handle 130
+		ct state invalid drop # handle 131
+		ip6 daddr { ::/96, ::ffff:0.0.0.0/96, 2002::/24, 2002:a00::/24, 2002:7f00::/24, 2002:a9fe::/32, 2002:ac10::/28, 2002:c0a8::/32, 2002:e000::/19 } reject with icmpv6 addr-unreachable # handle 147
+		jump filter_FORWARD_POLICIES # handle 133
+		reject with icmpx admin-prohibited # handle 134
+	}
+
+	chain filter_OUTPUT { # handle 118
+		type filter hook output priority filter + 10; policy accept;
+		ct state { established, related } accept # handle 136
+		ct status dnat accept # handle 137
+		oifname "lo" accept # handle 138
+		ip6 daddr { ::/96, ::ffff:0.0.0.0/96, 2002::/24, 2002:a00::/24, 2002:7f00::/24, 2002:a9fe::/32, 2002:ac10::/28, 2002:c0a8::/32, 2002:e000::/19 } reject with icmpv6 addr-unreachable # handle 145
+		jump filter_OUTPUT_POLICIES # handle 140
+	}
+
+	chain filter_INPUT_POLICIES { # handle 124
+		iifname "enp0s3" jump filter_IN_policy_allow-host-ipv6 # handle 311
+		iifname "enp0s3" jump filter_IN_public # handle 300
+		iifname "enp0s3" reject with icmpx admin-prohibited # handle 289
+		jump filter_IN_policy_allow-host-ipv6 # handle 285
+		jump filter_IN_public # handle 237
+		reject with icmpx admin-prohibited # handle 230
+	}
+
+	chain filter_FORWARD_POLICIES { # handle 132
+		iifname "enp0s3" oifname "enp0s3" jump filter_FWD_public # handle 303
+		iifname "enp0s3" oifname "enp0s3" reject with icmpx admin-prohibited # handle 292
+		iifname "enp0s3" jump filter_FWD_public # handle 307
+		iifname "enp0s3" reject with icmpx admin-prohibited # handle 296
+		oifname "enp0s3" jump filter_FWD_public # handle 309
+		oifname "enp0s3" reject with icmpx admin-prohibited # handle 298
+		jump filter_FWD_public # handle 240
+		reject with icmpx admin-prohibited # handle 233
+	}
+
+	chain filter_OUTPUT_POLICIES { # handle 139
+		oifname "enp0s3" jump filter_OUT_public # handle 301
+		oifname "enp0s3" return # handle 290
+		jump filter_OUT_public # handle 238
+		return # handle 231
+	}
+
+	chain filter_IN_public { # handle 148
+		jump filter_IN_public_pre # handle 150
+		jump filter_IN_public_log # handle 152
+		jump filter_IN_public_deny # handle 154
+		jump filter_IN_public_allow # handle 156
+		jump filter_IN_public_post # handle 158
+		meta l4proto { icmp, ipv6-icmp } accept # handle 229
+	}
+
+	chain filter_IN_public_pre { # handle 149
+	}
+
+	chain filter_IN_public_log { # handle 151
+	}
+
+	chain filter_IN_public_deny { # handle 153
+	}
+
+	chain filter_IN_public_allow { # handle 155
+		tcp dport 22 accept # handle 159
+		ip6 daddr fe80::/64 udp dport 546 accept # handle 160
+		tcp dport 9090 accept # handle 161
+	}
+
+	chain filter_IN_public_post { # handle 157
+	}
+
+	chain filter_OUT_public { # handle 162
+		jump filter_OUT_public_pre # handle 164
+		jump filter_OUT_public_log # handle 166
+		jump filter_OUT_public_deny # handle 168
+		jump filter_OUT_public_allow # handle 170
+		jump filter_OUT_public_post # handle 172
+	}
+
+	chain filter_OUT_public_pre { # handle 163
+	}
+
+	chain filter_OUT_public_log { # handle 165
+	}
+
+	chain filter_OUT_public_deny { # handle 167
+	}
+
+	chain filter_OUT_public_allow { # handle 169
+	}
+
+	chain filter_OUT_public_post { # handle 171
+	}
+
+	chain nat_OUT_public { # handle 173
+		jump nat_OUT_public_pre # handle 175
+		jump nat_OUT_public_log # handle 177
+		jump nat_OUT_public_deny # handle 179
+		jump nat_OUT_public_allow # handle 181
+		jump nat_OUT_public_post # handle 183
+	}
+
+	chain nat_OUT_public_pre { # handle 174
+	}
+
+	chain nat_OUT_public_log { # handle 176
+	}
+
+	chain nat_OUT_public_deny { # handle 178
+	}
+
+	chain nat_OUT_public_allow { # handle 180
+	}
+
+	chain nat_OUT_public_post { # handle 182
+	}
+
+	chain nat_POST_public { # handle 184
+		jump nat_POST_public_pre # handle 186
+		jump nat_POST_public_log # handle 188
+		jump nat_POST_public_deny # handle 190
+		jump nat_POST_public_allow # handle 192
+		jump nat_POST_public_post # handle 194
+	}
+
+	chain nat_POST_public_pre { # handle 185
+	}
+
+	chain nat_POST_public_log { # handle 187
+	}
+
+	chain nat_POST_public_deny { # handle 189
+	}
+
+	chain nat_POST_public_allow { # handle 191
+	}
+
+	chain nat_POST_public_post { # handle 193
+	}
+
+	chain filter_FWD_public { # handle 195
+		jump filter_FWD_public_pre # handle 197
+		jump filter_FWD_public_log # handle 199
+		jump filter_FWD_public_deny # handle 201
+		jump filter_FWD_public_allow # handle 203
+		jump filter_FWD_public_post # handle 205
+	}
+
+	chain filter_FWD_public_pre { # handle 196
+	}
+
+	chain filter_FWD_public_log { # handle 198
+	}
+
+	chain filter_FWD_public_deny { # handle 200
+	}
+
+	chain filter_FWD_public_allow { # handle 202
+		oifname "enp0s3" accept # handle 288
+	}
+
+	chain filter_FWD_public_post { # handle 204
+	}
+
+	chain nat_PRE_public { # handle 206
+		jump nat_PRE_public_pre # handle 208
+		jump nat_PRE_public_log # handle 210
+		jump nat_PRE_public_deny # handle 212
+		jump nat_PRE_public_allow # handle 214
+		jump nat_PRE_public_post # handle 216
+	}
+
+	chain nat_PRE_public_pre { # handle 207
+	}
+
+	chain nat_PRE_public_log { # handle 209
+	}
+
+	chain nat_PRE_public_deny { # handle 211
+	}
+
+	chain nat_PRE_public_allow { # handle 213
+	}
+
+	chain nat_PRE_public_post { # handle 215
+	}
+
+	chain mangle_PRE_public { # handle 217
+		jump mangle_PRE_public_pre # handle 219
+		jump mangle_PRE_public_log # handle 221
+		jump mangle_PRE_public_deny # handle 223
+		jump mangle_PRE_public_allow # handle 225
+		jump mangle_PRE_public_post # handle 227
+	}
+
+	chain mangle_PRE_public_pre { # handle 218
+	}
+
+	chain mangle_PRE_public_log { # handle 220
+	}
+
+	chain mangle_PRE_public_deny { # handle 222
+	}
+
+	chain mangle_PRE_public_allow { # handle 224
+	}
+
+	chain mangle_PRE_public_post { # handle 226
+	}
+
+	chain filter_IN_policy_allow-host-ipv6 { # handle 244
+		jump filter_IN_policy_allow-host-ipv6_pre # handle 246
+		jump filter_IN_policy_allow-host-ipv6_log # handle 248
+		jump filter_IN_policy_allow-host-ipv6_deny # handle 250
+		jump filter_IN_policy_allow-host-ipv6_allow # handle 252
+		jump filter_IN_policy_allow-host-ipv6_post # handle 254
+	}
+
+	chain filter_IN_policy_allow-host-ipv6_pre { # handle 245
+	}
+
+	chain filter_IN_policy_allow-host-ipv6_log { # handle 247
+	}
+
+	chain filter_IN_policy_allow-host-ipv6_deny { # handle 249
+	}
+
+	chain filter_IN_policy_allow-host-ipv6_allow { # handle 251
+		icmpv6 type mld-listener-done accept # handle 277
+		icmpv6 type mld-listener-query accept # handle 278
+		icmpv6 type mld-listener-report accept # handle 279
+		icmpv6 type mld2-listener-report accept # handle 280
+		icmpv6 type nd-neighbor-advert icmpv6 code 0 accept # handle 281
+		icmpv6 type nd-neighbor-solicit icmpv6 code 0 accept # handle 282
+		icmpv6 type nd-redirect icmpv6 code 0 accept # handle 283
+		icmpv6 type nd-router-advert icmpv6 code 0 accept # handle 284
+	}
+
+	chain filter_IN_policy_allow-host-ipv6_post { # handle 253
+	}
+
+	chain nat_PRE_policy_allow-host-ipv6 { # handle 255
+		jump nat_PRE_policy_allow-host-ipv6_pre # handle 257
+		jump nat_PRE_policy_allow-host-ipv6_log # handle 259
+		jump nat_PRE_policy_allow-host-ipv6_deny # handle 261
+		jump nat_PRE_policy_allow-host-ipv6_allow # handle 263
+		jump nat_PRE_policy_allow-host-ipv6_post # handle 265
+	}
+
+	chain nat_PRE_policy_allow-host-ipv6_pre { # handle 256
+	}
+
+	chain nat_PRE_policy_allow-host-ipv6_log { # handle 258
+	}
+
+	chain nat_PRE_policy_allow-host-ipv6_deny { # handle 260
+	}
+
+	chain nat_PRE_policy_allow-host-ipv6_allow { # handle 262
+	}
+
+	chain nat_PRE_policy_allow-host-ipv6_post { # handle 264
+	}
+
+	chain mangle_PRE_policy_allow-host-ipv6 { # handle 266
+		jump mangle_PRE_policy_allow-host-ipv6_pre # handle 268
+		jump mangle_PRE_policy_allow-host-ipv6_log # handle 270
+		jump mangle_PRE_policy_allow-host-ipv6_deny # handle 272
+		jump mangle_PRE_policy_allow-host-ipv6_allow # handle 274
+		jump mangle_PRE_policy_allow-host-ipv6_post # handle 276
+	}
+
+	chain mangle_PRE_policy_allow-host-ipv6_pre { # handle 267
+	}
+
+	chain mangle_PRE_policy_allow-host-ipv6_log { # handle 269
+	}
+
+	chain mangle_PRE_policy_allow-host-ipv6_deny { # handle 271
+	}
+
+	chain mangle_PRE_policy_allow-host-ipv6_allow { # handle 273
+	}
+
+	chain mangle_PRE_policy_allow-host-ipv6_post { # handle 275
+	}
+}
