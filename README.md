@@ -1,4 +1,3 @@
-
 # CIS-245 Linux Administration
 
 This repository documents my hands-on coursework and technical projects for CIS-245 Linux Administration at Northern Essex Community College during Fall 2026.
@@ -22,6 +21,7 @@ This repository serves as both an academic portfolio and a demonstration of my t
 | Performance Testing | Apache Benchmark and curl |
 | Service Management | systemd and systemctl |
 | Log Analysis | journalctl |
+| SIEM and Data Analysis | Splunk |
 | Task Scheduling | Cron |
 | System Recovery | GRUB, Emergency Mode, and Recovery Mode |
 | Version Control | Git and GitHub |
@@ -42,6 +42,8 @@ This repository serves as both an academic portfolio and a demonstration of my t
 
 - **Security Lab Part II — Report Server Troubleshooting:** Investigating Linux server failures, restoring services and network connectivity, developing automated diagnostic scripts, and testing system recovery procedures.
 
+- **Virtualization Week — Splunk Training:** Completing eight Splunk eLearning courses covering search fundamentals, fields, time-based searches, statistical processing, result modification, visualizations, and scheduled reports and alerts.
+
 ## Repository Contents
 
 | Section | Description | Status |
@@ -54,6 +56,7 @@ This repository serves as both an academic portfolio and a demonstration of my t
 | [06 - IPTables and Firewall Administration](06_IPTables_Lab/) | Firewall implementation, network access controls, packet analysis, Bash scripts, and DDoS mitigation. | Complete / Revised |
 | [07 - Security Lab Part I](07_Security_Lab/) | Linux security monitoring, Bash script comparison, SSH authentication testing, and automation. | Complete |
 | [08 - Security Lab Part II](08_Security_Lab_p2/) | Linux server troubleshooting, automated system diagnostics, service restoration, and system recovery. | Complete |
+| [09 - Virtualization and Splunk](09_Virtualization_and_Splunk/) | Eight completed Splunk eLearning courses covering search processing, data analysis, visualizations, reporting, and alert scheduling, with course completion certificates. | Complete |
 
 ## Technical Skills Demonstrated
 
@@ -93,6 +96,19 @@ This repository serves as both an academic portfolio and a demonstration of my t
 - DDoS mitigation and connection rate limiting
 - Firewall rule ordering and troubleshooting
 - Controlled security testing
+
+### SIEM and Log Analysis
+
+- Splunk fundamentals
+- Splunk Search Processing Language (SPL)
+- Searching and filtering data
+- Working with fields and field values
+- Time-based searches and analysis
+- Statistical processing and aggregation
+- Comparing search result values
+- Modifying and organizing search results
+- Data visualization
+- Report and alert scheduling
 
 ### Scripting and Automation
 
